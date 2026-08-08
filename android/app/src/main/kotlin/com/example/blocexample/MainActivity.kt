@@ -1,4 +1,4 @@
-package com.example.blocexample
+package com.example.filemanager
 
 import io.flutter.embedding.android.FlutterActivity
 

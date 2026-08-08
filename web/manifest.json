@@ -1,6 +1,6 @@
 {
-    "name": "blocexample",
-    "short_name": "blocexample",
+    "name": "filemanager",
+    "short_name": "filemanager",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

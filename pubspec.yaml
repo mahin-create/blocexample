@@ -1,4 +1,4 @@
-name: blocexample
+name: filemanager
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -41,6 +41,11 @@ dependencies:
   flutter_file_dialog: ^3.0.3
   path_provider: ^2.1.5
   flutter_spinkit: ^5.2.2
+  equatable: ^2.0.8
+  supabase_flutter: ^2.16.0
+  file_picker: ^11.0.2
+  path: ^1.9.1
+  open_filex: ^4.7.0
 
 dev_dependencies:
   flutter_test:
