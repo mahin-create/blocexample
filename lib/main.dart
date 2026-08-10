@@ -1,6 +1,6 @@
 import 'package:filemanager/feature/auth/boc/auth_bloc.dart';
 import 'package:filemanager/feature/auth/repo/auth_repository.dart';
-import 'package:filemanager/feature/auth/screen/login_screen.dart';
+import 'package:filemanager/feature/auth/screen/splash_screen.dart';
 import 'package:filemanager/feature/auth/services/supabase_service.dart';
 import 'package:filemanager/feature/file/bloc/file_bloc.dart';
 import 'package:filemanager/feature/file/repo/file_repository.dart';
@@ -41,7 +41,7 @@ class MyApp extends StatelessWidget {
 
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: LoginScreen(),
+        home: SplashScreen(),
       ),
     );
   }

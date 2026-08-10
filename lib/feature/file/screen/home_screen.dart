@@ -38,6 +38,62 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<bool?> showDeleteDialog(BuildContext context) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text("Delete File"),
+          content: const Text("Are you sure you want to delete this file?"),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.blue),
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text("Delete"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<bool?> showLogoutDialog(BuildContext context) {
+    return showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('LogOut'),
+          content: Text('Are you sure want to logout from the account.'),
+          actions: [
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.blue),
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+              child: const Text("Cancel"),
+            ),
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+              child: const Text("Logout"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,12 +108,19 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SizedBox(width: 5),
           IconButton(
-            onPressed: () {
-              context.read<AuthBloc>().add(SignOutEvent());
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(builder: (context) => LoginScreen()),
-              );
+            onPressed: () async {
+              final shouldLogout = await showLogoutDialog(context);
+
+              if (!context.mounted) return;
+
+              if (shouldLogout == true) {
+                context.read<AuthBloc>().add(SignOutEvent());
+
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (_) => LoginScreen()),
+                );
+              }
             },
             icon: Icon(Icons.logout),
           ),
@@ -121,10 +184,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         SizedBox(width: 10),
                         IconButton(
-                          onPressed: () {
-                            context.read<FileBloc>().add(
-                              FileDeleteEvent(file: file),
+                          onPressed: () async {
+                            final shouldDelete = await showDeleteDialog(
+                              context,
                             );
+                            if (!context.mounted) return;
+                            if (shouldDelete == true) {
+                              context.read<FileBloc>().add(
+                                FileDeleteEvent(file: file),
+                              );
+                            }
                           },
                           icon: Icon(Icons.delete, color: Colors.red),
                         ),
