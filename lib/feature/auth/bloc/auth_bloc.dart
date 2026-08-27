@@ -1,5 +1,5 @@
-import 'package:filemanager/feature/auth/boc/auth_event.dart';
-import 'package:filemanager/feature/auth/boc/auth_state.dart';
+import 'package:filemanager/feature/auth/bloc/auth_event.dart';
+import 'package:filemanager/feature/auth/bloc/auth_state.dart';
 import 'package:filemanager/feature/auth/repo/auth_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;

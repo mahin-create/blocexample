@@ -1,4 +1,4 @@
-import 'package:filemanager/feature/auth/boc/auth_bloc.dart';
+import 'package:filemanager/feature/auth/bloc/auth_bloc.dart';
 import 'package:filemanager/feature/auth/repo/auth_repository.dart';
 import 'package:filemanager/feature/auth/screen/splash_screen.dart';
 import 'package:filemanager/feature/auth/services/supabase_service.dart';

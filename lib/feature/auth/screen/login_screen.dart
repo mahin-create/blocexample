@@ -1,6 +1,6 @@
-import 'package:filemanager/feature/auth/boc/auth_bloc.dart';
-import 'package:filemanager/feature/auth/boc/auth_event.dart';
-import 'package:filemanager/feature/auth/boc/auth_state.dart';
+import 'package:filemanager/feature/auth/bloc/auth_bloc.dart';
+import 'package:filemanager/feature/auth/bloc/auth_event.dart';
+import 'package:filemanager/feature/auth/bloc/auth_state.dart';
 import 'package:filemanager/feature/auth/screen/forgot_password_screen.dart';
 import 'package:filemanager/feature/auth/screen/signup_screen.dart';
 import 'package:filemanager/feature/file/bloc/file_bloc.dart';
