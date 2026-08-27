@@ -33,3 +33,11 @@ class FileDeleteEvent extends FileEvent {
   @override
   List<Object?> get props => [file];
 }
+
+class FileOpenEvent extends FileEvent {
+  final FileModel file;
+  FileOpenEvent({required this.file});
+
+  @override
+  List<Object?> get props => [file];
+}

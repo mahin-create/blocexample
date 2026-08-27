@@ -51,9 +51,22 @@ class FileBloc extends Bloc<FileEvent, FileState> {
       try {
         emit(FileLoading());
 
-        final bytes = await repository.downloadFile(event.file.storagePath);
+        final localFile = await repository.downloadFile(event.file);
 
-        emit(FileDownloadSuccess(bytes: bytes));
+        emit(FileDownloadSuccess(localPath: localFile.path));
+        add(GetAllFiles());
+      } catch (e) {
+        emit(FileError(message: e.toString()));
+      }
+    });
+
+    on<FileOpenEvent>((event, emit) async {
+      try {
+        emit(FileOpening());
+
+        final localFile = await repository.downloadFile(event.file);
+
+        emit(FileOpenSuccess(localPath: localFile.path));
         add(GetAllFiles());
       } catch (e) {
         emit(FileError(message: e.toString()));

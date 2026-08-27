@@ -18,8 +18,8 @@ class FileRepository {
   }
 
   // download files
-  Future<List<int>> downloadFile(String path) async {
-    return await storageService.downloadFile(path);
+  Future<File> downloadFile(FileModel file) async {
+    return storageService.downloadFile(file);
   }
 
   // delete files

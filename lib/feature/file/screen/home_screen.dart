@@ -194,6 +194,16 @@ class _HomeScreenState extends State<HomeScreen> {
               });
             }
 
+            if (state is FileOpenSuccess) {
+              openFile(state.localPath);
+            }
+
+            if (state is FileDownloadSuccess) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('File saved for offline use')),
+              );
+            }
+
             if (state is FileDeleteSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('File deleted successfully')),
@@ -204,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           },
           builder: (context, state) {
-            if (state is FileLoading) {
+            if (state is FileLoading || state is FileOpening) {
               return const Center(child: CircularProgressIndicator());
             }
             if (state is FileLoaded) {
@@ -220,8 +230,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: ListTile(
                       leading: Icon(Icons.insert_drive_file),
                       title: Text(file.fileName),
-                      onTap: () async {
-                        await openFile(file.storagePath);
+                      onTap: () {
+                        context.read<FileBloc>().add(FileOpenEvent(file: file));
                       },
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,

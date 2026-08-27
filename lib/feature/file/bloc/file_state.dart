@@ -21,11 +21,11 @@ class FileLoaded extends FileState {
 class FileUploadSuccess extends FileState {}
 
 class FileDownloadSuccess extends FileState {
-  final List<int> bytes;
-  FileDownloadSuccess({required this.bytes});
+  final String localPath;
+  FileDownloadSuccess({required this.localPath});
 
   @override
-  List<Object?> get props => [bytes];
+  List<Object?> get props => [localPath];
 }
 
 class FileDeleteSuccess extends FileState {}
@@ -37,4 +37,15 @@ class FileError extends FileState {
 
   @override
   List<Object?> get props => [message];
+}
+
+class FileOpening extends FileState {}
+
+class FileOpenSuccess extends FileState {
+  final String localPath;
+
+  FileOpenSuccess({required this.localPath});
+
+  @override
+  List<Object?> get props => [localPath];
 }

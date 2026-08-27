@@ -1,14 +1,12 @@
 import 'dart:io';
 
 import 'package:filemanager/feature/file/model/file_model.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_file_dialog/flutter_file_dialog.dart';
-import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SupabaseStorageService {
   final SupabaseClient _client = Supabase.instance.client;
+  final Map<String, Future<File>> _downloadsInProgress = {};
 
   static const String bucketName = "files";
 
@@ -30,7 +28,7 @@ class SupabaseStorageService {
       throw Exception("User not logged in");
     }
 
-    final fileName = basename(file.path);
+    final fileName = file.uri.pathSegments.last;
 
     if (_isHiddenOrPlaceholderFile(fileName)) {
       throw Exception('Hidden system files are not allowed to upload.');
@@ -83,7 +81,9 @@ class SupabaseStorageService {
         .where((file) => !_isHiddenOrPlaceholderFile(file.fileName))
         .toList();
 
-    final storageObjects = await _client.storage.from(bucketName).list(path: user.id);
+    final storageObjects = await _client.storage
+        .from(bucketName)
+        .list(path: user.id);
     final storagePaths = <String>{};
 
     for (final item in storageObjects) {
@@ -142,12 +142,16 @@ class SupabaseStorageService {
         .trim();
   }
 
-  Future<File> _getTempFile(String name) async {
-    final cacheDir = await getTemporaryDirectory();
+  Future<File> _getDownloadedFile(FileModel file) async {
+    final appDocuments = await getApplicationDocumentsDirectory();
+    final downloadDirectory = Directory('${appDocuments.path}/downloads');
 
-    final safeName = sanitizeFileName(name);
+    if (!await downloadDirectory.exists()) {
+      await downloadDirectory.create(recursive: true);
+    }
 
-    return File('${cacheDir.path}/$safeName');
+    final safeName = sanitizeFileName(file.fileName);
+    return File('${downloadDirectory.path}/${file.id}_$safeName');
   }
 
   int _getStorageSize(dynamic item) {
@@ -163,40 +167,41 @@ class SupabaseStorageService {
     return 0;
   }
 
-  Future<Uint8List> downloadFile(String storagePath) async {
+  Future<File> downloadFile(FileModel file) async {
+    final inProgress = _downloadsInProgress[file.id];
+    if (inProgress != null) {
+      return inProgress;
+    }
+
+    final download = _downloadFile(file);
+    _downloadsInProgress[file.id] = download;
+
+    return download.whenComplete(() {
+      _downloadsInProgress.remove(file.id);
+    });
+  }
+
+  Future<File> _downloadFile(FileModel file) async {
     try {
-      // Get original file name
-      final fileName = basename(storagePath);
+      final localFile = await _getDownloadedFile(file);
 
-      // Download from Supabase
-      final bytes = await _client.storage
-          .from(bucketName)
-          .download(storagePath);
-
-      // Create temporary file
-      final tempFile = await _getTempFile(fileName);
-
-      // IMPORTANT: write downloaded bytes
-      await tempFile.writeAsBytes(bytes);
-
-      // Open Android/iOS save dialog
-      final params = SaveFileDialogParams(
-        sourceFilePath: tempFile.path,
-        fileName: fileName,
-      );
-
-      final savedPath = await FlutterFileDialog.saveFile(params: params);
-
-      debugPrint("File saved to: $savedPath");
-
-      // Delete temporary file
-      if (await tempFile.exists()) {
-        await tempFile.delete();
+      if (await localFile.exists()) {
+        return localFile;
       }
 
-      return bytes;
+      final bytes = await _client.storage
+          .from(bucketName)
+          .download(file.storagePath);
+
+      final partialFile = File('${localFile.path}.partial');
+      await partialFile.writeAsBytes(bytes, flush: true);
+      await partialFile.rename(localFile.path);
+
+      return localFile;
     } catch (e) {
-      debugPrint("Download error: $e");
+      if (e is FileSystemException) {
+        rethrow;
+      }
       throw Exception('File not found in storage or was already deleted.');
     }
   }
@@ -206,13 +211,13 @@ class SupabaseStorageService {
   // =========================
 
   Future<void> deleteFile(FileModel file) async {
-    // delete from storage
-
     await _client.storage.from(bucketName).remove([file.storagePath]);
-
-    // delete metadata
-
     await _client.from("files").delete().eq("id", file.id);
+
+    final localFile = await _getDownloadedFile(file);
+    if (await localFile.exists()) {
+      await localFile.delete();
+    }
   }
 
   // =========================
