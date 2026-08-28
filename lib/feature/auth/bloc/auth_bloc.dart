@@ -1,6 +1,7 @@
 import 'package:filemanager/feature/auth/bloc/auth_event.dart';
 import 'package:filemanager/feature/auth/bloc/auth_state.dart';
 import 'package:filemanager/feature/auth/repo/auth_repository.dart';
+import 'package:filemanager/core/error/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
@@ -23,9 +24,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(AuthSuccess());
     } on AuthException catch (e) {
-      emit(AuthFailure(e.message));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     } catch (e) {
-      emit(AuthFailure(e.toString()));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     }
   }
 
@@ -43,9 +44,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(AuthSuccess());
     } on AuthException catch (e) {
-      emit(AuthFailure(e.message));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     } catch (e) {
-      emit(AuthFailure(e.toString()));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     }
   }
 
@@ -61,9 +62,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(AuthSuccess());
     } on AuthException catch (e) {
-      emit(AuthFailure(e.message));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     } catch (e) {
-      emit(AuthFailure(e.toString()));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     }
   }
 
@@ -75,9 +76,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       emit(AuthInitial());
     } on AuthException catch (e) {
-      emit(AuthFailure(e.message));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     } catch (e) {
-      emit(AuthFailure(e.toString()));
+      emit(AuthFailure(ErrorMessage.auth(e)));
     }
   }
 }

@@ -1,3 +1,4 @@
+import 'package:filemanager/core/error/error_message.dart';
 import 'package:filemanager/feature/file/bloc/file_event.dart';
 import 'package:filemanager/feature/file/bloc/file_state.dart';
 import 'package:filemanager/feature/file/repo/file_repository.dart';
@@ -15,7 +16,7 @@ class FileBloc extends Bloc<FileEvent, FileState> {
 
         emit(FileLoaded(files: files));
       } catch (e) {
-        emit(FileError(message: e.toString()));
+        emit(FileError(message: ErrorMessage.file(e)));
       }
     });
 
@@ -29,7 +30,7 @@ class FileBloc extends Bloc<FileEvent, FileState> {
 
         add(GetAllFiles());
       } catch (e) {
-        emit(FileError(message: e.toString()));
+        emit(FileError(message: ErrorMessage.file(e)));
       }
     });
 
@@ -43,7 +44,7 @@ class FileBloc extends Bloc<FileEvent, FileState> {
 
         add(GetAllFiles());
       } catch (e) {
-        emit(FileError(message: e.toString()));
+        emit(FileError(message: ErrorMessage.file(e)));
       }
     });
 
@@ -56,7 +57,7 @@ class FileBloc extends Bloc<FileEvent, FileState> {
         emit(FileDownloadSuccess(localPath: localFile.path));
         add(GetAllFiles());
       } catch (e) {
-        emit(FileError(message: e.toString()));
+        emit(FileError(message: ErrorMessage.file(e)));
       }
     });
 
@@ -69,7 +70,7 @@ class FileBloc extends Bloc<FileEvent, FileState> {
         emit(FileOpenSuccess(localPath: localFile.path));
         add(GetAllFiles());
       } catch (e) {
-        emit(FileError(message: e.toString()));
+        emit(FileError(message: ErrorMessage.file(e)));
       }
     });
   }
